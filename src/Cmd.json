@@ -112,7 +112,7 @@
 
 
   "cmd_inventory" : {
-    "hex" : "cmd_inventory",
+    "hex" : "0x80",
     "name" : "cmd_inventory",
     "description" : "Inventory EPC C1G2 tags to buffer."
   },
