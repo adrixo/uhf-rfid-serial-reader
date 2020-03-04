@@ -244,7 +244,7 @@ class Frame {
 
   static cmd_real_time_inventory() {
     try {
-      var frame = [header, defaultLen, address, parseInt(cmd.cmd_real_time_inventory.hex)];
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_real_time_inventory.hex), 0x00];
       frame = this.addCheckSum(frame);
       return frame;
     } catch (error){
@@ -254,9 +254,8 @@ class Frame {
   /********************************************************************/
   /*****************************Others*********************************/
   /********************************************************************/
-  static printFrameInfo(frame) {
 
-    txtToPrint = ""
+  static printFrameInfo(frame) {
     console.log();
     console.log("----------------------------------------");
     console.log("Unpacking ", frame);
@@ -288,6 +287,41 @@ class Frame {
 
     console.log("----------------------------------------");
     console.log();
+  }
+
+  // Just the same but printed only once and JSONs are stringified
+  static printFrameInfoV2(frame) {
+
+    var txtToPrint = "\n----------------------------------------";
+    txtToPrint += "\nUnpacking " + JSON.stringify(frame);
+    if(frame[0] != header)
+      txtToPrint += "\nInvalid header!!";
+
+    let correctSize;
+    this.pLength(frame) === frame[1] ? correctSize = "Correct size: " : correctSize = "INCORRECT SIZE!: ";
+    txtToPrint += "\n" + correctSize + frame[1] + " real: " + this.pLength(frame);
+    txtToPrint += "\n Address: " + frame[2];
+
+    txtToPrint += "\n" + JSON.stringify(this.getCmdByHex(frame[3]));
+
+    if(this.frameParamLength(frame) > 0) {
+      txtToPrint += "\nHas Params:";
+      txtToPrint += "\n  Number of Params: " + this.frameParamLength(frame);
+      txtToPrint += "\n  Params: " + JSON.stringify(this.getFrameParams(frame));
+    }
+    else
+      txtToPrint += "\nNo params";
+
+    const processedCheckSum = this.checkSum(frame, 0, frame.length-1);
+    txtToPrint += "\nCheck sum: " + this.hex0x(frame[frame.length-1]);
+    if (processedCheckSum == frame[frame.length-1])
+      txtToPrint += "\n  Is correct ";
+    else
+      txtToPrint += "\n  BAD CHECKSUM";
+    txtToPrint += "\n  Processed check sum: " + JSON.stringify(this.hex0x(processedCheckSum));
+
+    txtToPrint += "\n----------------------------------------\n";
+    console.log(txtToPrint);
   }
 }
 
