@@ -1,5 +1,13 @@
 
 /*
+RS-232 Configurations:
+1 start bit
+8 data bits
+1 stop bit
+no even odd check
+- Default baud rate 115200, can be set to 38400
+
+
 HOST COMMAND:
 | HEAD | LEN | ADDRESS | CMD | DATA | CHECK |
   0XA0    B      B        B     nB     B
@@ -14,7 +22,13 @@ ADDRESS: responde a 255-0xFF y a la propia
 */
 const cmd = require('./Cmd.json');
 
-const header = "0xA0";
+const header = 0xA0;
+const address = 0x00;
+const defaultLen = 0x03;
+
+function hexStringToDecimal(hexString) {
+  return Buffer.from( hexString.split('x')[1], 'hex' )[0];
+}
 
 class Frame {
   Frame () {
@@ -32,12 +46,17 @@ class Frame {
 
   // Converts a decimal number to hex
   static hex(num) {
-    return (num < 10 ) ? '0' + num : num.toString(16);
+    return (num < 10 ) ? ' 0' + num : num.toString(16);
   }
 
   // Converts [255, 255] into ffff
   static hexString(array) {
     return array.map(this.hex).join('');
+  }
+
+  // converts "0x72" into 114
+  static hexStringToDecimal(hexString) {
+    return parseInt(hexString);
   }
 
   // Returns frames lenght field
@@ -85,19 +104,159 @@ class Frame {
     return chckSum;
   }
 
+  // Adds the checkSum to the end of a frame without it
+  static addCheckSum(frame) {
+    try {
+      const frameLen = frame.length;
+      var checkSum = this.checkSum(frame, 0, frameLen);
+      frame.push(checkSum);
+
+      return frame;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   /********************************************************************/
   /***********************Frame generator functions********************/
   /********************************************************************/
 
-  static getVersionFrame() {
-    return [0xA0, 0x03, 0x00, cmd.cmd_get_firmware_version.hex, 0xEB];
+
+  static getResetFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_reset.hex)]
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
   }
 
+  static getVersionFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_firmware_version.hex)]
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getWorkingAntennaFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_work_antenna.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static setOutputPowerFrame(power) {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_set_output_power.hex), parseInt(power)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getOutputPowerFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_output_power.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getFrequencyRegionFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_frequency_region.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getReaderTemperatureFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_reader_temperature.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static readGPIOValueFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_read_gpio_value.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getAntConnectionDetectorFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_ant_connection_detector.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getReaderIdentifierFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_reader_identifier.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getRfLinkProfileFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_rf_link_profile.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static getRfPortReturnLossFrame() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_get_rf_port_return_loss.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_real_time_inventory() {
+    try {
+      var frame = [header, defaultLen, address, parseInt(cmd.cmd_real_time_inventory.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
   /********************************************************************/
   /*****************************Others*********************************/
   /********************************************************************/
   static printFrameInfo(frame) {
 
+    txtToPrint = ""
     console.log();
     console.log("----------------------------------------");
     console.log("Unpacking ", frame);
