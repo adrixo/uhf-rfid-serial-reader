@@ -1,0 +1,29 @@
+{
+  "name": "uhf-rfid-serial-reader",
+  "version": "0.0.1",
+  "description": "Node serial driver for chinesse UHF RFID Readers",
+  "main": "index.js",
+  "scripts": {
+    "test": "src/terminal.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adrixo/uhf-rfid-serial-reader.git"
+  },
+  "keywords": [
+    "uhf",
+    "rfid",
+    "serial",
+    "driver"
+  ],
+  "author": "Adrixo",
+  "license": "Beerware",
+  "bugs": {
+    "url": "https://github.com/adrixo/uhf-rfid-serial-reader/issues"
+  },
+  "homepage": "https://github.com/adrixo/uhf-rfid-serial-reader#readme",
+  "dependencies": {
+    "debug": "^4.1.1",
+    "serialport": "^8.0.7"
+  }
+}
