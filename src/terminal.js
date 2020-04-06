@@ -1,13 +1,14 @@
 #!/usr/bin/node
 
-const debug = require('debug')('rfid:debug'),
+const debug = require('debug')('serialport'),
     log   = console.log,
     serialport = require('serialport'),
     Frame = require('./Frame'),
-    readline = require('readline');
+    readline = require('readline'),
+    firebase = require('./ToFirebase');
 
 var nReadedTags = 0;
-
+var resolveMode = 'RealTime';
 var serialPath = '/dev/ttyUSB0';
 log("Connecting to " + serialPath);
 
@@ -47,6 +48,15 @@ async function openInteractiveTerminal() {
       case "version":
       case "v":
         query = Frame.getVersionFrame();
+        break;
+
+      case "mode":
+        query = null;
+        if (resolveMode == 'RealTime')
+          resolveMode = 'PrintResponses';
+        else if (resolveMode == 'PrintResponses')
+          resolveMode = 'RealTime';
+        console.log("mode changed to: " + resolveMode);
         break;
 
       case "getWorkingAntennaFrame":
@@ -99,7 +109,20 @@ function sleep(ms) {
 // Resolves the response
 function resolveResponse(response) {
   log("parsing response: ", response);
-  Frame.printFrameInfo(response);
+  switch( resolveMode ){
+    case 'PrintResponses':
+      Frame.printFrameInfo(response);
+      break;
+    case 'RealTime':
+      if (Frame.is_cmd_real_time_inventory(response)){
+        tagId = Frame.getTagID(response);
+        if (tagId != null) {
+          console.log("tagToDatabse", tagId);
+          firebase.tagToDatabse(Frame.hexString(tagId));
+        }
+      }
+      break;
+  }
 }
 
 // Makes a query via serial usb

@@ -251,9 +251,41 @@ class Frame {
       console.log(error);
     }
   }
+
+  static is_cmd_real_time_inventory(frame) {
+    try {
+      if (frame[3] == parseInt(cmd.cmd_real_time_inventory.hex)){
+        console.log("isReal");
+        return true;
+      } else {
+        console.log("isNot");
+        return false;
+      }
+
+    } catch (error){
+      console.log(error);
+    }
+  }
   /********************************************************************/
   /*****************************Others*********************************/
   /********************************************************************/
+
+  static getTagID(frame) {
+    try {
+      if (frame[1] == 0x0a) // no hay tag
+        return null;
+
+      /*for(let i=4; i < 4+frame[1]; i++) {
+
+      }*/
+
+      let tag = [];
+
+      return frame.slice(5, frame.length-2);;
+    } catch (error){
+      console.log(error);
+    }
+  }
 
   static printFrameInfo(frame) {
     console.log();

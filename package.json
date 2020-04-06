@@ -24,6 +24,9 @@
   "homepage": "https://github.com/adrixo/uhf-rfid-serial-reader#readme",
   "dependencies": {
     "debug": "^4.1.1",
+    "firebase": "^7.10.0",
+    "firebase-admin": "^8.9.2",
+    "firebase-tools": "^7.14.0",
     "serialport": "^8.0.7"
   }
 }
