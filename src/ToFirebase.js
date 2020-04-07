@@ -30,7 +30,7 @@ class ToFirebase {
 
       let setProduct = product.set({
         'tag': tag,
-        'name': 'coca'
+        'lastRead': new Date()
       }, {merge: true});
     } catch (err) {
       console.log(err);
