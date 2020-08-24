@@ -1,3 +1,9 @@
+/*
+ Actually, this code could be reduced a bit by restructuring the functions structure
+ removing redundancy, some frames require different structure or 0x00 at the end
+ For reasons of availability, practicality and time, not all functions have been tested.
+ (Apparently some are only available to a few readers of this type)
+ */
 
 /*
 RS-232 Configurations:
@@ -46,12 +52,17 @@ class Frame {
 
   // Converts a decimal number to hex
   static hex(num) {
-    return (num < 10 ) ? ' 0' + num : num.toString(16);
+    return (num < 10 ) ? '0' + num : num.toString(16);
   }
 
   // Converts [255, 255] into ffff
   static hexString(array) {
     return array.map(this.hex).join('');
+  }
+
+  // Converts <buffer [255, 255]> into ffff
+  static BufferToHexString(buffer) {
+    return this.hexString([...buffer]);
   }
 
   // converts "0x72" into 114
@@ -242,6 +253,59 @@ class Frame {
     }
   }
 
+  /**
+   * can have a second parameter, repeat, current 0x00
+   */
+  static cmd_inventory(repeat=0x00) {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_inventory.hex), repeat];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_read() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_read.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_write() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_write.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_lock() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_lock.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_kill() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_kill.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
   static cmd_real_time_inventory() {
     try {
       var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_real_time_inventory.hex), 0x00];
@@ -252,13 +316,12 @@ class Frame {
     }
   }
 
+  // Indicates whether or not it is real time frame
   static is_cmd_real_time_inventory(frame) {
     try {
       if (frame[3] == parseInt(cmd.cmd_real_time_inventory.hex)){
-        console.log("isReal");
         return true;
       } else {
-        console.log("isNot");
         return false;
       }
 
@@ -266,27 +329,190 @@ class Frame {
       console.log(error);
     }
   }
-  /********************************************************************/
-  /*****************************Others*********************************/
-  /********************************************************************/
 
-  static getTagID(frame) {
+  /**
+   * 
+   */
+  static cmd_iso18000_6b_inventory() {
     try {
-      if (frame[1] == 0x0a) // no hay tag
-        return null;
-
-      /*for(let i=4; i < 4+frame[1]; i++) {
-
-      }*/
-
-      let tag = [];
-
-      return frame.slice(5, frame.length-2);;
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_iso18000_6b_inventory.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
     } catch (error){
       console.log(error);
     }
   }
 
+  static cmd_iso18000_6b_read() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_iso18000_6b_read.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+  
+  static cmd_iso18000_6b_write() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_iso18000_6b_write.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_iso18000_6b_lock() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_iso18000_6b_lock.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_iso18000_6b_query_lock() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_iso18000_6b_query_lock.hex)];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+
+  /**
+   * 
+   */
+  static cmd_get_inventory_buffer() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_get_inventory_buffer.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_get_and_reset_inventory_buffer() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_get_and_reset_inventory_buffer.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_get_inventory_buffer_tag_count() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_get_inventory_buffer_tag_count.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  static cmd_reset_inventory_buffer() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_reset_inventory_buffer.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  //** */
+  static custom() {
+    try {
+      var frame = [header, defaultLen+1, address, parseInt(cmd.cmd_iso18000_6b_inventory.hex), 0x00];
+      frame = this.addCheckSum(frame);
+      return frame;
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  /********************************************************************/
+  /*****************************Others*********************************/
+  /********************************************************************/
+
+  /**
+   * returns the 4th field of the frame: command type
+   */
+  static getFrameType(frame) {
+    try {
+      return frame[3];
+    } catch (err) {
+      console.log(err)
+      return null;
+    }
+  }
+
+  /**
+   * 
+   */
+  static getRealTimeTagID(frame) {
+    try {
+      if (frame[3] != cmd.cmd_real_time_inventory.hex)
+        return null;
+
+      let tag = [];
+
+      return frame.slice(5, frame.length-2);
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  /**
+   * 
+   */
+  static processInventoryResponse(frame) {
+    try {
+      if (frame[3] != cmd.cmd_inventory.hex)
+        return null;
+
+      return frame[6];
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  /**
+   * Get tags from inventory tag
+   * The 6th field is the number of tags in the buffer
+   * The 7th field is the DataLen
+   * The n-3 field is the RSSI
+   * The n-2 field is the FreqAnt
+   * The n-1 field is the invCount
+   * The n field is the crc
+   */
+  static getTagFromInventory(frame) {
+    try {
+      if (frame[3] != cmd.cmd_get_inventory_buffer.hex &&
+          frame[3] != cmd.cmd_get_and_reset_inventory_buffer.hex)
+        return null;
+
+      // checks if is empty
+      if (frame.length < 14)
+        return null;
+
+      return frame.slice(7, frame.length-6);
+      
+    } catch (error){
+      console.log(error);
+    }
+  }
+  
+  /**
+   * 
+   */
   static printFrameInfo(frame) {
     console.log();
     console.log("----------------------------------------");
