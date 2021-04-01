@@ -19,15 +19,16 @@ admin.initializeApp({
 let db = admin.firestore();
 
 /**
- * FridgeModule_Firebase:
- *
- * Este módulo carga, gestiona y procesa el flujo de información con la base de datos.
- * Se hace uso de firebase.
+ * Esta clase es la encargada de la carga del frigorífico,
+ * gestiona y procesa el flujo de información con la base de datos.
+ * Haciendo uso de firebase.
  */
-
-
 class FridgeModule_Firebase {
 
+  /**
+   * El constructor declara los arrays de las colecciones, las variables de referencia a estas
+   * y se suscribe.
+   */
   constructor(type="fridge") {
     console.log("Fridge module load type: ", type)
     this.configurations = undefined;
@@ -49,6 +50,11 @@ class FridgeModule_Firebase {
     this.subscribeToFridge();
   }
 
+  /**
+   * Devuelve una promesa que no se resuelve hasta que todas las colecciones
+   * de la base de datos han sido cargadas.
+   * @return {promise} Promesa de conexión a base de datos
+   */
   awaitForConnection() {
     return new Promise( async (resolve, reject) => {
       let connected = false;
@@ -64,9 +70,11 @@ class FridgeModule_Firebase {
     });
   }
 
+  /*****************/
+  /**Configuration */
+  /*****************/
   /**
-   * Configuraciones
-   * TODO: generación de las configuraciones
+   * Se suscribe al documento de configuración global de frigoríficos
    */
   subscribeToGlobalConfigurations() {
     try {
@@ -85,6 +93,10 @@ class FridgeModule_Firebase {
     }
   }
 
+  /**
+   * Devuelve el tiempo de actualización de frigoríficos en ms
+   * @return {number} fridgeUpdateThreshold
+   */
   getFridgeUpdateThreshold() {
     try {
       return this.configurations.fridgeUpdateThreshold*1000;
@@ -93,6 +105,10 @@ class FridgeModule_Firebase {
     }
   }
 
+  /**
+   * Devuelve el tiempo de comprobación de tags en el buffer en ms
+   * @return {number} bufferTagCheckTimeout
+   */
   getBufferTagCheckTimeout() {
     try {
       return this.configurations.bufferTagCheckTimeout*1000;
@@ -104,15 +120,12 @@ class FridgeModule_Firebase {
   /***********/
   /**Fridges */
   /***********/
-  /**
-   *
-   */
   showFridge() {
     console.log(this.fridge);
   }
 
   /**
-   *
+   * Se suscribe la colección de frigoríficos
    */
   subscribeToFridge() {
     try {
@@ -136,15 +149,12 @@ class FridgeModule_Firebase {
   /***********/
   /**Products */
   /***********/
-  /**
-   *
-   */
   showProducts() {
     console.log(this.products);
   }
 
   /**
-   *
+   * Se suscribe la colección de productos
    */
   subscribeToProducts() {
     if(this.productsRealtimeUnsub != undefined){
@@ -214,11 +224,13 @@ class FridgeModule_Firebase {
   }
 
   /**
-   * Adds a tag to the tag buffer
+   * Adds a tag to the tag buffer,
    * a buffered tag must contain:
    *  tag: hexadecimal tag
    *  lastReadTime: timestamp
    *  productId: product id registered
+   * @param {tag} tag tag identificado
+   * @returns {promise} promesa de ack
    */
   async addTag(tag) {
     return new Promise( async (resolve, reject) => {
@@ -263,14 +275,17 @@ class FridgeModule_Firebase {
   }
 
   /**
-   * Adds a tag to the tag buffer
+   * Adds a tag to the tag buffer,
    * a buffered tag must contain:
    *  tag: hexadecimal tag
    *  lastReadTime: timestamp
    *  productId: product id registered
    *
    * This version, proposed to tag identification and asignation,
-   * doesnt discriminate between registered and unregistered tags
+   * doesnt discriminate between registered and unregistered tags.
+   * Its purpose is to buffer all the tags in the TagsDaemon
+   * @param {tag} tag tag identificado
+   * @returns {promise} promesa de ack
    */
   async addTag_TagsDaemonVersion(tag) {
     return new Promise( async (resolve, reject) => {
@@ -321,10 +336,9 @@ class FridgeModule_Firebase {
   }
 
   /**
-   * Tras un determinado tiempo, determinado numero lecturas u otra consideración
-   * Se pueden enviar los datos que se han ido añadiendo mediante addTag
+   * Tras un determinado tiempo, determinado numero lecturas u otra consideración,
+   * esta función premite enviar los datos que se han ido añadiendo mediante addTag
    * Además, aquí se procesa otra información y estado del frigorífico
-   * TODO: también se puede hacer la comprobación como trigger
    *
    * tagBuffer es un array que contiene ya cada tag junto al id del producto y este existe en DB
    */
@@ -473,7 +487,7 @@ class FridgeModule_Firebase {
   }
 
   /**
-   * Se guardan todos los tags en la colección TagAssignation
+   * Guarda todos los tags en la colección TagAssignation,
    * cada 10 segundos
    *
    */
@@ -498,8 +512,10 @@ class FridgeModule_Firebase {
     }
   }
 
-  /*
-   * Updates the tag inside frigo
+  /**
+   * Añade, o actualiza, el tag introducido como parámetro al registro en bd del frigorífico.
+   *
+   * @param {tag} tag Json de un tag
    */
   rawTagToDatabse(tag) {
     try {
@@ -516,7 +532,7 @@ class FridgeModule_Firebase {
   }
 
   /*
-   * Register a fridge
+   * Register un frigorífico en la base de datos, o actualiza su contenido.
    */
   static registerFridge() {
     try {

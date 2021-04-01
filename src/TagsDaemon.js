@@ -1,5 +1,13 @@
 #!/usr/bin/node
 
+/**
+* @module TagsDaemon
+* @description Este daemon únicamente tiene el propósito de identificar tags y,
+* una vez los ha identificado con su producto correspondiente, si lo hubiere,
+* almacenando en una única colección de firebase para que el usuario pueda asignarlos
+* a productos.
+*/
+
 const debug = require('debug')('serialport'),
     log   = console.log,
     serialport = require('serialport'),
@@ -7,17 +15,40 @@ const debug = require('debug')('serialport'),
     cmd = require('./Cmd.json'),
     FridgeModule_Firebase = require('./FridgeModule_Firebase');
 
-
+/**
+* Direccíon del puerto de comunicación
+* @type {string}
+*/
 var serialPath = '/dev/ttyUSB0';
 log("Connecting to " + serialPath);
 
+/**
+* Puerto de comunicación serie
+* @type {Serialport}
+*/
 var serial = new serialport(serialPath, {
   baudRate: 115200
 });
 
+/**
+* Frigorífico, instancia de la clase FridgeModule_Firebase
+* @type {FridgeModule_Firebase}
+*/
 var fridge = null;
+/**
+* Número de tags en el buffer
+* @type number
+*/
 var nTagsInBuffer;
+/**
+* Flag de mensajes de debug
+* @type boolean
+*/
 var verbose;
+/**
+* Tipo de comunicación con el lector
+* @type {string}
+*/
 var currentMode;
 // Inventory forces the 9010 to store in buffer
 // "GettingBuffer" mode stops this process to ensure reading
@@ -26,6 +57,9 @@ var currentMode;
 /********************************** Functions *************************************/
 /**********************************************************************************/
 
+/**
+* Instancia el frigorífico, en fridge, y espera a que se conecte a la base de datos.
+*/
 async function setupFridge() {
   nTagsInBuffer = 0;
   verbose = true;
@@ -42,7 +76,10 @@ function sleep(ms) {
   });
 }
 
-//
+/**
+ * Resuelve una trama de inventario enviada por el lector.
+ * @param {buffer} response Respuesta del lector
+ */
 async function resolveInventoryResponse(response) {
   // avoid printing constant reading, just print n of tags in buffer if this change
 
@@ -71,7 +108,10 @@ async function resolveInventoryResponse(response) {
   }
 }
 
-// Makes a query via serial usb
+/**
+ * Hace una petición por el puerto serie al lector
+ * @param {frame} query Frame a enviar al lector
+ */
 function doQuery (query) {
   if(verbose) log("Writting: ", query);
 
@@ -79,7 +119,7 @@ function doQuery (query) {
 }
 
 /**
- * make an inventory request
+ * make a default inventory request
  */
 function inventoryRequest() {
   const inventoryQuery = Frame.cmd_inventory();
@@ -87,7 +127,7 @@ function inventoryRequest() {
 }
 
 /**
- * make an inventory request and clears the buffer
+ * make a default inventory request that reset the readers' buffer
  */
 function getAndResetRequest() {
   const getAndResetQuery = Frame.cmd_get_and_reset_inventory_buffer();
@@ -95,8 +135,10 @@ function getAndResetRequest() {
 }
 
 /**
+ * Makes continuous inventory petitions to the reader.
  * The inventory mode requires constant queries to store tags
- * each answer contain a field with the number of tags in the buffer
+ * each answer contain a field with the number of tags in the buffer.
+ * Stops when current mode changes
  */
 async function startInventoryPetitions() {
   while(currentMode==="Inventory") {
@@ -109,11 +151,17 @@ async function startInventoryPetitions() {
 /**************************Behaviour on connection*********************************/
 /**********************************************************************************/
 
+/**
+ * Establece el comportamiento cuando se abre la conección con el puerto serie
+ */
 serial.on('open', function () {
   log('Serial opened');
   serial.on('data', resolveInventoryResponse);
 });
 
+/**
+ * Establece el comportamiento cuando se abre la conección con el puerto serie
+ */
 serial.on('error', function(err) {
   log(err.message);
   process.exit(1);
@@ -123,6 +171,11 @@ serial.on('error', function(err) {
 /************************************ DAEMON **************************************/
 /**********************************************************************************/
 
+/**
+ * Función principal del daemon, se encarga de llamar a setupFridge y, periodicamente,
+ * realizar peticiones de inventario al lector, hasta que, pasado el tiempo estipulado por
+ * la configuración global, envía los datos a base de datos a través del objeto fridge.
+ */
 async function fridgeDaemon() {
   await setupFridge();
   const readTime = 10000;
