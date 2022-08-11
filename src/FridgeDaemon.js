@@ -14,15 +14,11 @@ const debug = require('debug')('serialport'),
     FridgeModule_Firebase = require('./FridgeModule_Firebase');
 
 
-/**
-* Direccíon del puerto de comunicación
-* @type {string}
-*/
 var serialPath = '/dev/ttyUSB0';
 log("Connecting to " + serialPath);
 
 /**
-* Puerto de comunicación serie
+* Serial communication port
 * @type {Serialport}
 */
 var serial = new serialport(serialPath, {
@@ -30,31 +26,26 @@ var serial = new serialport(serialPath, {
 });
 
 /**
-* Frigorífico, instancia de la clase FridgeModule_Firebase
 * @type {FridgeModule_Firebase}
 */
 var fridge = null;
 /**
-* Número de tags en el buffer
 * @type number
 */
 var nTagsInBuffer;
 /**
-* Flag de mensajes de debug
 * @type boolean
 */
 var verbose;
 /**
-* Tipo de comunicación con el lector
+* Reader's communications type
 * @type {string}
 */
 var currentMode;
 // Inventory forces the 9010 to store in buffer
 // "GettingBuffer" mode stops this process to ensure reading
 
-/**********************************************************************************/
-/********************************** Functions *************************************/
-/**********************************************************************************/
+// Functions
 
 /**
 * Instancia el frigorífico, en fridge, y espera a que se conecte a la base de datos.
@@ -180,7 +171,6 @@ async function fridgeDaemon() {
 
   while(true) {
     // 1. Wait for the buffer to fill
-    console.log("")
     console.log("[DAEMON] Reading for "+fridge.getFridgeUpdateThreshold()+"s")
     currentMode = "Inventory";
     startInventoryPetitions();

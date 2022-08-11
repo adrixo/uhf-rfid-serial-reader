@@ -1,18 +1,10 @@
 /*
- Actually, this code could be reduced a bit by restructuring the functions structure
- removing redundancy, some frames require different structure or 0x00 at the end
- For reasons of availability, practicality and time, not all functions have been tested.
- (Apparently some are only available to a few readers of this type)
- */
-
-/*
 RS-232 Configurations:
 1 start bit
 8 data bits
 1 stop bit
 no even odd check
 - Default baud rate 115200, can be set to 38400
-
 
 HOST COMMAND:
 | HEAD | LEN | ADDRESS | CMD | DATA | CHECK |
@@ -22,32 +14,25 @@ RESPONSE PACKET:
 | HEAD | LEN | ADDRESS | DATA | CHECK |
   0XA0    B      B        nB     B
 
-
-
 ADDRESS: responde a 255-0xFF y a la propia
 */
 
-/**
-* Json con todos los comandos posibles a introducir en el lector
-*/
+/* byte translation json */
 const cmd = require('./Cmd.json');
 
-/*
-* Cabecera de todas las tramas
-*/
+/**
+ * All frame's headers
+ */
 const header = 0xA0;
-/*
-* Dirección del lector, es siempre 0 en esta comunicación por puerto serie
-*/
+/**
+ * Reader address, Always used 0 in this serial port connection
+ */
 const address = 0x00;
-/*
-* Longitud por defecto de las tramas
-*/
+/** 
+ * Default frame's length
+ */
 const defaultLen = 0x03;
 
-/*
-* Funcion que transforma un string hexadecimal en decimal
-*/
 function hexStringToDecimal(hexString) {
   return Buffer.from( hexString.split('x')[1], 'hex' )[0];
 }
@@ -66,9 +51,6 @@ class Frame {
     this.head = 0xA0;
   }
 
-  /********************************************************************/
-  /***********************Auxiliary Functions**************************/
-  /********************************************************************/
 
   // Converts a decimal number to string hex with format 0xNN
   static hex0x(num) {
@@ -119,10 +101,9 @@ class Frame {
     }
   }
 
-  // Calculates the checksum
   /**
-  * Calcula el checksum de una trama
-  *  @param {frame} frame Trama a procesar
+  * Calculates frame's checksum
+  * @param {frame} frame Trama a procesar
   * @param {number} startPos Posición inicial a comprobar
   * @param {number} finalPosition Posición final a comprobar
   * @param {boolean} verbose Flag que indica si se muestran los mensajes informativos
@@ -134,23 +115,16 @@ class Frame {
     for(let i = startPos; i < startPos + finalPosition; i++ ){
       chckSum += frame[i];
     }
-    if(verbose) console.log("Despues del sumatorio: ", chckSum);
 
     chckSum = chckSum % 0x100;
-    if(verbose) console.log("Despues de modulo: ", chckSum);
-
     chckSum = 0xFF-chckSum;
-    if(verbose) console.log("Despues de and a nivel bit: ", chckSum);
-
     chckSum = chckSum + 1;
-    if(verbose) console.log("CheckSum: ", this.hex0x(chckSum));
 
     return chckSum;
   }
 
-  // Adds the checkSum to the end of a frame without it
   /**
-  * Calcula el checksum de una trama y lo devuelve
+  * Adds the checkSum to the frame
   *  @param {frame} frame Trama a procesar
   *  @return {fullFrame} fullFrame Trama con el checksum
   */
@@ -165,10 +139,6 @@ class Frame {
       console.log(error);
     }
   }
-
-  /********************************************************************/
-  /***********************Frame generator functions********************/
-  /********************************************************************/
 
   /**
    *
@@ -418,9 +388,8 @@ class Frame {
     }
   }
 
-  // Indicates whether or not it is real time frame
   /**
-   * Dada una trama, informa de si es o no una trama de lectura en tiempo real
+   * Given a frame, indicates wheter or not is a real time frame
    * @param {frame} frame trama a analizar
    * @return {boolean} resultado
    */
@@ -560,12 +529,8 @@ class Frame {
     }
   }
 
-  /********************************************************************/
-  /*****************************Others*********************************/
-  /********************************************************************/
-
   /**
-   * returns the 4th field of the frame: correspondiente to command type
+   * returns the 4th field of the frame (command type)
    */
   static getFrameType(frame) {
     try {
@@ -617,8 +582,8 @@ class Frame {
   }
 
   /**
-  * Devuelve el identificador del tag en caso de que se corresponda con una trama de inventario
-   * @example Get tags from inventory tag,
+   * Given an inventary frame, returns the tag's identifier
+   * @example Get tags from inventory frame,
    * The 6th field is the number of tags in the buffer,
    * The 7th field is the DataLen,
    * The n-3 field is the RSSI,
@@ -646,7 +611,7 @@ class Frame {
   }
 
   /**
-   * Imprime la información de la trama, linea por linea, con fines de depuración.
+   * Prints frame's information, line by line
    */
   static printFrameInfo(frame) {
     console.log();
@@ -682,11 +647,9 @@ class Frame {
     console.log();
   }
 
-  // Just the same but printed only once and JSONs are stringified
   /**
-   * Imprime la información de la trama, linea por linea, con fines de depuración.
-   * En esta segunda versión los objetos se imprimen 'stringified' y se
-   * imprime una sola vez todo el buffer, al final
+   * Prints frame's information, line by line
+   * Objects are stringied and the logger waits for the buffer
    */
   static printFrameInfoV2(frame) {
 

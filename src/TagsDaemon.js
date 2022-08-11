@@ -53,9 +53,7 @@ var currentMode;
 // Inventory forces the 9010 to store in buffer
 // "GettingBuffer" mode stops this process to ensure reading
 
-/**********************************************************************************/
-/********************************** Functions *************************************/
-/**********************************************************************************/
+/***** Functions ******/
 
 /**
 * Instancia el frigorífico, en fridge, y espera a que se conecte a la base de datos.
@@ -147,9 +145,7 @@ async function startInventoryPetitions() {
   }
 }
 
-/**********************************************************************************/
-/**************************Behaviour on connection*********************************/
-/**********************************************************************************/
+/*** Behaviour on connection ***/
 
 /**
  * Establece el comportamiento cuando se abre la conección con el puerto serie
@@ -167,9 +163,7 @@ serial.on('error', function(err) {
   process.exit(1);
 })
 
-/**********************************************************************************/
-/************************************ DAEMON **************************************/
-/**********************************************************************************/
+/*** DAEMON ***/
 
 /**
  * Función principal del daemon, se encarga de llamar a setupFridge y, periodicamente,
