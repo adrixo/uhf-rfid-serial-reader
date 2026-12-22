@@ -25,8 +25,8 @@
   "dependencies": {
     "debug": "^4.1.1",
     "firebase": "^7.10.0",
-    "firebase-admin": "^8.9.2",
-    "firebase-tools": "^7.14.0",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^16.0.1",
     "serialport": "^8.0.7"
   }
 }
